@@ -4,7 +4,7 @@
 
 image:
   repository: public.ecr.aws/aws-controllers-k8s/bedrockagentcorecontrol-controller
-  tag: 1.21.1
+  tag: 1.21.2
   pullPolicy: IfNotPresent
   pullSecrets: []
 
