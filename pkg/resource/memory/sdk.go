@@ -221,12 +221,18 @@ func (rm *resourceManager) sdkFind(
 
 	rm.setStatusDefaults(ko)
 	ko.Spec.MemoryStrategies = sdkStrategiesToMemoryStrategyInputs(resp.Memory.Strategies)
-
 	tags, err := rm.getTags(ctx, string(*ko.Status.ACKResourceMetadata.ARN))
 	if err != nil {
 		return nil, err
 	}
 	ko.Spec.Tags = tags
+	resourcePolicy, err := rm.getResourcePolicy(ctx, string(*ko.Status.ACKResourceMetadata.ARN))
+	if err != nil {
+		return nil, err
+	}
+	ko.Spec.ResourcePolicy = observedResourcePolicy(
+		r.ko.Spec.ResourcePolicy, resourcePolicy, string(*ko.Status.ACKResourceMetadata.ARN),
+	)
 
 	return &resource{ko}, nil
 }
@@ -873,7 +879,23 @@ func (rm *resourceManager) sdkUpdate(
 			return nil, err
 		}
 	}
-	if !delta.DifferentExcept("Spec.Tags") {
+	if delta.DifferentAt("Spec.ResourcePolicy") {
+		// The generated ACTIVE check below only runs after this hook, so gate
+		// the resource policy write here: only attach it once the Memory is ACTIVE.
+		if latest.ko.Status.Status == nil || *latest.ko.Status.Status != "ACTIVE" {
+			return nil, ackrequeue.NeededAfter(
+				fmt.Errorf("memory is not ACTIVE, cannot sync resource policy yet"),
+				time.Duration(30)*time.Second,
+			)
+		}
+		err := rm.syncResourcePolicy(
+			ctx, desired, latest,
+		)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if !delta.DifferentExcept("Spec.Tags", "Spec.ResourcePolicy") {
 		return desired, nil
 	}
 

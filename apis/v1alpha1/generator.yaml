@@ -597,6 +597,17 @@ resources:
           resource: Topic
           service_name: sns
           path: Status.ACKResourceMetadata.ARN                                                                                       
+      # Resource-based policy attached to the Memory. Managed through the
+      # PutResourcePolicy/GetResourcePolicy/DeleteResourcePolicy APIs in
+      # hooks/memory/*. When unset the controller does not manage the policy;
+      # an empty string removes any existing policy. Compared semantically as
+      # an IAM policy document in compareResourcePolicy (delta_pre_compare).
+      ResourcePolicy:
+        from:
+          operation: PutResourcePolicy
+          path: Policy
+        compare:
+          is_ignored: true
       CreatedAt:
         is_read_only: true
         from:
