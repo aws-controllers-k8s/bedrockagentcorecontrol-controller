@@ -6954,6 +6954,11 @@ func (in *MemorySpec) DeepCopyInto(out *MemorySpec) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ResourcePolicy != nil {
+		in, out := &in.ResourcePolicy, &out.ResourcePolicy
+		*out = new(string)
+		**out = **in
+	}
 	if in.StreamDeliveryResources != nil {
 		in, out := &in.StreamDeliveryResources, &out.StreamDeliveryResources
 		*out = new(StreamDeliveryResources)

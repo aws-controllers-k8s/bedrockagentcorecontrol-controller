@@ -52,6 +52,18 @@ type MemorySpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="Value is immutable once set"
 	// +kubebuilder:validation:Required
 	Name *string `json:"name"`
+	// The resource-based policy (JSON IAM policy document) attached to the
+	// memory. Controls which principals can access the memory.
+	//
+	// AgentCore requires the Resource of each statement to be the exact ARN
+	// of this memory, which is only known after creation. Statements that
+	// omit both Resource and NotResource get the memory ARN filled in by the
+	// controller. Statements that declare a Resource are sent unchanged.
+	//
+	// The policy is applied once the memory is ACTIVE. When unset, the
+	// controller does not manage the policy. Set it to an empty string to
+	// remove an existing policy.
+	ResourcePolicy *string `json:"resourcePolicy,omitempty"`
 	// Configuration for streaming memory record data to external resources.
 	StreamDeliveryResources *StreamDeliveryResources `json:"streamDeliveryResources,omitempty"`
 	// A map of tag keys and values to assign to an AgentCore Memory. Tags enable

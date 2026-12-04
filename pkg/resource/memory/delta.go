@@ -42,6 +42,7 @@ func newResourceDelta(
 		return delta
 	}
 	compareMemoryStrategies(delta, a, b)
+	compareResourcePolicy(delta, a, b)
 
 	if ackcompare.HasNilDifference(a.ko.Spec.Description, b.ko.Spec.Description) {
 		delta.Add("Spec.Description", a.ko.Spec.Description, b.ko.Spec.Description)
