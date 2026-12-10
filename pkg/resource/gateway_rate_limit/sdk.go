@@ -443,7 +443,7 @@ func (rm *resourceManager) sdkUpdate(
 	if latest.ko.Status.Status != nil {
 		if !ackutil.InStrings(*latest.ko.Status.Status, []string{"ACTIVE"}) {
 			return nil, ackrequeue.NeededAfter(
-				fmt.Errorf("resource is in %s state, cannot be updated",
+				fmt.Errorf("resource is in %s state; waiting to update (retry in 30s)",
 					*latest.ko.Status.Status),
 				time.Duration(30)*time.Second,
 			)
@@ -649,7 +649,7 @@ func (rm *resourceManager) sdkDelete(
 	if r.ko.Status.Status != nil {
 		if !ackutil.InStrings(*r.ko.Status.Status, []string{"ACTIVE"}) {
 			return nil, ackrequeue.NeededAfter(
-				fmt.Errorf("resource is in %s state, cannot be deleted",
+				fmt.Errorf("resource is in %s state; waiting to delete (retry in 30s)",
 					*r.ko.Status.Status),
 				time.Duration(30)*time.Second,
 			)

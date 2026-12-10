@@ -221,12 +221,18 @@ func (rm *resourceManager) sdkFind(
 
 	rm.setStatusDefaults(ko)
 	ko.Spec.MemoryStrategies = sdkStrategiesToMemoryStrategyInputs(resp.Memory.Strategies)
-
 	tags, err := rm.getTags(ctx, string(*ko.Status.ACKResourceMetadata.ARN))
 	if err != nil {
 		return nil, err
 	}
 	ko.Spec.Tags = tags
+	resourcePolicy, err := rm.getResourcePolicy(ctx, string(*ko.Status.ACKResourceMetadata.ARN))
+	if err != nil {
+		return nil, err
+	}
+	ko.Spec.ResourcePolicy = observedResourcePolicy(
+		r.ko.Spec.ResourcePolicy, resourcePolicy, string(*ko.Status.ACKResourceMetadata.ARN),
+	)
 
 	return &resource{ko}, nil
 }
@@ -873,14 +879,30 @@ func (rm *resourceManager) sdkUpdate(
 			return nil, err
 		}
 	}
-	if !delta.DifferentExcept("Spec.Tags") {
+	if delta.DifferentAt("Spec.ResourcePolicy") {
+		// The generated ACTIVE check below only runs after this hook, so gate
+		// the resource policy write here: only attach it once the Memory is ACTIVE.
+		if latest.ko.Status.Status == nil || *latest.ko.Status.Status != "ACTIVE" {
+			return nil, ackrequeue.NeededAfter(
+				fmt.Errorf("memory is not ACTIVE, cannot sync resource policy yet"),
+				time.Duration(30)*time.Second,
+			)
+		}
+		err := rm.syncResourcePolicy(
+			ctx, desired, latest,
+		)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if !delta.DifferentExcept("Spec.Tags", "Spec.ResourcePolicy") {
 		return desired, nil
 	}
 
 	if latest.ko.Status.Status != nil {
 		if !ackutil.InStrings(*latest.ko.Status.Status, []string{"ACTIVE"}) {
 			return nil, ackrequeue.NeededAfter(
-				fmt.Errorf("resource is in %s state, cannot be updated",
+				fmt.Errorf("resource is in %s state; waiting to update (retry in 30s)",
 					*latest.ko.Status.Status),
 				time.Duration(30)*time.Second,
 			)
@@ -1123,7 +1145,7 @@ func (rm *resourceManager) sdkDelete(
 	if r.ko.Status.Status != nil {
 		if !ackutil.InStrings(*r.ko.Status.Status, []string{"ACTIVE", "FAILED"}) {
 			return nil, ackrequeue.NeededAfter(
-				fmt.Errorf("resource is in %s state, cannot be deleted",
+				fmt.Errorf("resource is in %s state; waiting to delete (retry in 30s)",
 					*r.ko.Status.Status),
 				time.Duration(30)*time.Second,
 			)
