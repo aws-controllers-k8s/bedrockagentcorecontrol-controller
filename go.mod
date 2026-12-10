@@ -8,7 +8,7 @@ require (
 	github.com/aws-controllers-k8s/efs-controller v1.9.0
 	github.com/aws-controllers-k8s/iam-controller v1.10.0
 	github.com/aws-controllers-k8s/kms-controller v1.6.0
-	github.com/aws-controllers-k8s/runtime v0.68.0
+	github.com/aws-controllers-k8s/runtime v0.69.0
 	github.com/aws-controllers-k8s/secretsmanager-controller v1.6.1
 	github.com/aws-controllers-k8s/sns-controller v1.10.1
 	github.com/aws/aws-sdk-go-v2 v1.47.1
