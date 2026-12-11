@@ -421,6 +421,10 @@ spec:
                 description: The timestamp when the AgentCore Runtime was created.
                 format: date-time
                 type: string
+              failureReason:
+                description: The reason for failure if the AgentCore Runtime is in
+                  a failed state.
+                type: string
               status:
                 description: The current status of the AgentCore Runtime.
                 type: string

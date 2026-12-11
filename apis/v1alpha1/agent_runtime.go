@@ -92,6 +92,9 @@ type AgentRuntimeStatus struct {
 	// The timestamp when the AgentCore Runtime was created.
 	// +kubebuilder:validation:Optional
 	CreatedAt *metav1.Time `json:"createdAt,omitempty"`
+	// The reason for failure if the AgentCore Runtime is in a failed state.
+	// +kubebuilder:validation:Optional
+	FailureReason *string `json:"failureReason,omitempty"`
 	// The current status of the AgentCore Runtime.
 	// +kubebuilder:validation:Optional
 	Status *string `json:"status,omitempty"`

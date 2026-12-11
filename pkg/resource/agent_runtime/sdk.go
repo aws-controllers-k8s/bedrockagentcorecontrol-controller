@@ -243,6 +243,11 @@ func (rm *resourceManager) sdkFind(
 	} else {
 		ko.Spec.EnvironmentVariables = nil
 	}
+	if resp.FailureReason != nil {
+		ko.Status.FailureReason = resp.FailureReason
+	} else {
+		ko.Status.FailureReason = nil
+	}
 	if resp.FilesystemConfigurations != nil {
 		f10 := []*svcapitypes.FilesystemConfiguration{}
 		for _, f10iter := range resp.FilesystemConfigurations {
