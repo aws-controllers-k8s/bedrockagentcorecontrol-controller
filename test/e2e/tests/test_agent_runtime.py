@@ -123,7 +123,7 @@ class TestAgentRuntime:
 
         # The synced condition is gated on Status.Status == READY
         # (generator.yaml synced:when), so once synced the runtime must be READY.
-        assert cr["status"]["status"] == "READY"
+        assert cr["status"]["status"] == "READY", cr["status"].get("failureReason")
         # the platform version is late-initialized from the service default
         assert cr["spec"]["platformVersion"] == "V1"
         runtime_version = cr["status"]["agentRuntimeVersion"]
@@ -150,7 +150,7 @@ class TestAgentRuntime:
         assert agent_runtime_id is not None
 
         # synced:when gates ACK.ResourceSynced on Status.Status == READY.
-        assert cr["status"]["status"] == "READY"
+        assert cr["status"]["status"] == "READY", cr["status"].get("failureReason")
 
         # Verify filesystem configuration was applied at creation
         aws_runtime = bedrockagentcorecontrol_client.get_agent_runtime(
@@ -171,7 +171,7 @@ class TestAgentRuntime:
         # The runtime transitions through UPDATING during an update; the synced
         # condition must only be reported once it settles back to READY.
         cr = k8s.get_resource(ref)
-        assert cr["status"]["status"] == "READY"
+        assert cr["status"]["status"] == "READY", cr["status"].get("failureReason")
 
         aws_runtime = bedrockagentcorecontrol_client.get_agent_runtime(
             agentRuntimeId=agent_runtime_id

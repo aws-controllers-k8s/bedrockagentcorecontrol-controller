@@ -258,6 +258,11 @@ resources:
       PlatformVersion:
         late_initialize:
           skip_incomplete_check: {}
+      FailureReason:
+        is_read_only: true
+        from:
+          operation: GetAgentRuntime
+          path: FailureReason
       NetworkConfiguration.NetworkModeConfig.SecurityGroups:
         references:
           resource: SecurityGroup
