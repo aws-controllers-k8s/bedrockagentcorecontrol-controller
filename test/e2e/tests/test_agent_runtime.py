@@ -124,14 +124,14 @@ class TestAgentRuntime:
         # The synced condition is gated on Status.Status == READY
         # (generator.yaml synced:when), so once synced the runtime must be READY.
         assert cr["status"]["status"] == "READY"
-        # the platform version is late-initialized from the service default
-        assert cr["spec"]["platformVersion"] == "V1"
         runtime_version = cr["status"]["agentRuntimeVersion"]
 
         aws_runtime = bedrockagentcorecontrol_client.get_agent_runtime(
             agentRuntimeId=agent_runtime_id
         )
         assert aws_runtime["agentRuntimeId"] == agent_runtime_id
+        # the platform version is late-initialized from the service default
+        assert cr["spec"]["platformVersion"] == aws_runtime["platformVersion"]
 
         # a later reconcile must not update the runtime for the defaulted version
         time.sleep(CREATE_WAIT_AFTER_SECONDS)
