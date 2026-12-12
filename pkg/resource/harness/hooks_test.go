@@ -181,7 +181,7 @@ func TestSDKUpdateRequeuesWhileTransitional(t *testing.T) {
 	if got != nil {
 		t.Error("sdkUpdate returned a resource while the Harness was transitional")
 	}
-	if err == nil || !strings.Contains(err.Error(), "cannot be updated") {
+	if err == nil || !strings.Contains(err.Error(), "waiting to update") {
 		t.Fatalf("sdkUpdate error = %v, want a transitional-state requeue", err)
 	}
 }
